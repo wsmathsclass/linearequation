@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Equation Challenge</title>
+    <style>
+        :root {
+            --primary-bg: #f0f4f8;
+            --secondary-bg: #ffffff;
+            --text-color: #102a43;
+            --primary-color: #49a6e9;
+            --primary-hover: #2d6b9f;
+            --correct-color: #28a745;
+            --wrong-color: #dc3545;
+            --idk-color: #ffc107;
+            --idk-hover: #d39e00;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--secondary-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 700px;
+            padding: 2rem;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1, h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        ul {
+            text-align: left;
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            max-width: 300px;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #game-screen, #end-screen {
+            display: none;
+        }
+
+        #game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #question-container {
+            background-color: var(--primary-bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .fraction {
+            display: inline-block;
+            vertical-align: middle;
+            margin: 0 0.2em;
+            text-align: center;
+        }
+        .numerator {
+            display: block;
+            padding: 0 0.2em;
+            border-bottom: 2px solid var(--text-color);
+        }
+        .denominator {
+            display: block;
+            padding: 0 0.2em;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            width: 100%;
+            min-height: 60px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        
+        .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            color: white;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        #idk-btn {
+            background-color: var(--idk-color);
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+        }
+        #idk-btn:hover:not(:disabled) {
+            background-color: var(--idk-hover);
+        }
+
+        #final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+            #options-container {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            #question-container {
+                font-size: 1.2rem;
+            }
+            .option-btn, .btn {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <h1>Linear Equation Challenge!</h1>
+            <h2>Game Rules</h2>
+            <ul>
+                <li>You have <strong>1 minute and 30 seconds</strong> to answer as many questions as possible.</li>
+                <li>Each correct answer scores <strong>+2 marks</strong>.</li>
+                <li>Each wrong answer deducts <strong>-1 mark</strong>.</li>
+                <li>The correct answer will be shown after each question.</li>
+            </ul>
+            <button id="start-btn" class="btn">Start Game</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen">
+            <div id="game-header">
+                <div id="timer">Time: 1:30</div>
+                <div id="score">Score: 0</div>
+            </div>
+            <div id="question-container">
+                <p id="question-text"></p>
+            </div>
+            <div id="options-container">
+                <!-- Option buttons will be generated by JavaScript -->
+            </div>
+            <button id="idk-btn" class="option-btn">I don't know.</button>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen">
+            <h1>Time's Up!</h1>
+            <h2>Your Final Score</h2>
+            <div id="final-score">0</div>
+            <button id="restart-btn" class="btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const idkBtn = document.getElementById('idk-btn');
+        const timerDisplay = document.getElementById('timer');
+        const scoreDisplay = document.getElementById('score');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const questions = [
+            // --- Solving Equations ---
+            { question: "Solve for x: <br> x + 7 = 15", options: ["8", "22", "-8", "7"], answer: "8" },
+            { question: "Solve for x: <br> 5x = 20", options: ["4", "15", "25", "100"], answer: "4" },
+            { question: "Solve for x: <br> 2x − 3 = 11", options: ["7", "4", "14", "8"], answer: "7" },
+            { question: `Solve for x: <br> <span class="fraction"><span class="numerator">x</span><span class="denominator">4</span></span> = 6`, options: ["24", "1.5", "10", "2"], answer: "24" },
+            { question: "Solve for x: <br> 3(x − 2) = 12", options: ["6", "4", "2", "8"], answer: "6" },
+            { question: "Solve for x: <br> x − 9 = 4", options: ["13", "5", "-5", "-13"], answer: "13" },
+            { question: "Solve for x: <br> 7x = 35", options: ["5", "28", "42", "7"], answer: "5" },
+            { question: "Solve for x: <br> 4x + 5 = 21", options: ["4", "6.5", "26", "16"], answer: "4" },
+            { question: `Solve for x: <br> <span class="fraction"><span class="numerator">x</span><span class="denominator">5</span></span> = 3`, options: ["15", "8", "2", "1.6"], answer: "15" },
+            { question: "Solve for x: <br> 2(x + 6) = 18", options: ["3", "6", "12", "9"], answer: "3" },
+            { question: "Solve for x: <br> 9x = 63", options: ["7", "54", "72", "9"], answer: "7" },
+            { question: "Solve for x: <br> 5x - 7 = 23", options: ["6", "3.2", "30", "16"], answer: "6" },
+            
+            // --- Translating Statements into Equations ---
+            { question: "Equation for: <br> The sum of a number and 8 is 20.", options: ["x + 8 = 20", "x - 8 = 20", "8x = 20", "x / 8 = 20"], answer: "x + 8 = 20" },
+            { question: "Equation for: <br> Three times a number is equal to 27.", options: ["3x = 27", "x + 3 = 27", "x / 3 = 27", "x - 3 = 27"], answer: "3x = 27" },
+            { question: "Equation for: <br> A number minus 5 equals 9.", options: ["x - 5 = 9", "5 - x = 9", "5x = 9", "x + 5 = 9"], answer: "x - 5 = 9" },
+            { question: `Equation for: <br> Half of a number is 10.`, options: [`x / 2 = 10`, "2x = 10", "x - 2 = 10", "x + 2 = 10"], answer: `x / 2 = 10` },
+            { question: "Equation for: <br> Four times a number is 32.", options: ["4x = 32", "x + 4 = 32", "x / 4 = 32", "x - 4 = 32"], answer: "4x = 32" },
+            { question: "Equation for: <br> A number divided by 3 equals 7.", options: ["x / 3 = 7", "3x = 7", "x - 3 = 7", "x + 3 = 7"], answer: "x / 3 = 7" },
+            { question: "Equation for: <br> The difference between a number and 10 is 15.", options: ["x - 10 = 15", "10 - x = 15", "10x = 15", "x + 10 = 15"], answer: "x - 10 = 15" },
+            { question: "Equation for: <br> The sum of twice a number and 5 is 21.", options: ["2x + 5 = 21", "2(x + 5) = 21", "x + 5 = 21", "5x + 2 = 21"], answer: "2x + 5 = 21" },
+            { question: "Equation for: <br> When 6 is subtracted from twice a number, the result is 10.", options: ["2x - 6 = 10", "6 - 2x = 10", "2(x - 6) = 10", "x - 6 = 10"], answer: "2x - 6 = 10" },
+            { question: "Equation for: <br> The product of a number and 5 is 45.", options: ["5x = 45", "x + 5 = 45", "x / 5 = 45", "x - 5 = 45"], answer: "5x = 45" }
+        ];
+
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+        let timer;
+        let timeLeft = 90;
+        const FEEDBACK_DELAY = 750;
+
+        let audioCtx;
+        let mainOscillator;
+        let mainGain;
+        let intenseBeepOscillator;
+        let intenseBeepGain;
+        let musicScheduler;
+        let isMusicPlaying = false;
+
+        /**
+         * Shuffles an array in-place using the Fisher-Yates (aka Knuth) shuffle algorithm.
+         * @param {Array} array The array to shuffle.
+         * @returns {Array} The shuffled array.
+         */
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            const newArray = [...array]; // Create a copy to avoid modifying the original
+
+            // While there remain elements to shuffle.
+            while (currentIndex !== 0) {
+                // Pick a remaining element.
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+
+                // And swap it with the current element.
+                [newArray[currentIndex], newArray[randomIndex]] = [
+                    newArray[randomIndex], newArray[currentIndex]];
+            }
+            return newArray;
+        }
+
+        function startGame() {
+            score = 0;
+            currentQuestionIndex = 0;
+            timeLeft = 90;
+            
+            shuffledQuestions = shuffleArray(questions);
+
+            scoreDisplay.textContent = `Score: ${score}`;
+            startScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+
+            initAudio();
+            playBackgroundMusic(false);
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            timerDisplay.textContent = `Time: 1:30`;
+            timer = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `Time: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                if (timeLeft === 10 && isMusicPlaying) {
+                    stopMusic();
+                    playBackgroundMusic(true);
+                }
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            idkBtn.style.display = 'block';
+            idkBtn.disabled = false;
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionText.innerHTML = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                if (option.includes('/') && option.includes('=')) {
+                    const parts = option.split('=');
+                    const fractionPart = parts[0].trim().split('/');
+                    button.innerHTML = `<span class="fraction"><span class="numerator">${fractionPart[0].trim()}</span><span class="denominator">${fractionPart[1].trim()}</span></span> = ${parts[1].trim()}`;
+                } else {
+                    button.textContent = option;
+                }
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => checkAnswer(option, button));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedOption, selectedButton) {
+            disableAllButtons();
+            
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correct = selectedOption === currentQuestion.answer;
+
+            if (correct) {
+                score += 2;
+                selectedButton.classList.add('correct');
+            } else {
+                score -= 1;
+                selectedButton.classList.add('wrong');
+                const correctButton = Array.from(optionsContainer.children).find(btn => {
+                    const btnText = btn.textContent.replace(/\s+/g, '');
+                    const answerText = currentQuestion.answer.replace(/\s+/g, '');
+                    return btnText === answerText;
+                });
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+            }
+            
+            scoreDisplay.textContent = `Score: ${score}`;
+            setTimeout(goToNextQuestion, FEEDBACK_DELAY);
+        }
+
+        function handleIDontKnow() {
+            disableAllButtons();
+            
+            // --- MODIFIED: Deduct 10 marks for clicking "I don't know" ---
+            score -= 10;
+            scoreDisplay.textContent = `Score: ${score}`;
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correctButton = Array.from(optionsContainer.children).find(btn => {
+                const btnText = btn.textContent.replace(/\s+/g, '');
+                const answerText = currentQuestion.answer.replace(/\s+/g, '');
+                return btnText === answerText;
+            });
+            if (correctButton) {
+                correctButton.classList.add('correct');
+            }
+
+            setTimeout(goToNextQuestion, FEEDBACK_DELAY);
+        }
+        
+        function goToNextQuestion() {
+            currentQuestionIndex = (currentQuestionIndex + 1) % shuffledQuestions.length;
+            showQuestion();
+        }
+
+        function disableAllButtons() {
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+            });
+            idkBtn.disabled = true;
+        }
+
+        function endGame() {
+            clearInterval(timer);
+            stopMusic();
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+            finalScoreDisplay.textContent = score;
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBackgroundMusic(intense = false) {
+            if (!audioCtx) return;
+            stopMusic();
+            isMusicPlaying = true;
+            
+            if (intense) {
+                const notes = [261.63, 329.63, 392.00, 466.16];
+                const loopDuration = 400;
+                let noteIndex = 0;
+                mainOscillator = audioCtx.createOscillator();
+                mainGain = audioCtx.createGain();
+                mainOscillator.type = 'sine';
+                mainGain.gain.value = 0.08;
+                mainOscillator.connect(mainGain).connect(audioCtx.destination);
+                mainOscillator.start();
+                function scheduleNotes() {
+                    const note = notes[noteIndex % notes.length];
+                    mainOscillator.frequency.setValueAtTime(note, audioCtx.currentTime);
+                    noteIndex++;
+                    musicScheduler = setTimeout(scheduleNotes, loopDuration);
+                }
+                scheduleNotes();
+                intenseBeepOscillator = audioCtx.createOscillator();
+                intenseBeepGain = audioCtx.createGain();
+                intenseBeepOscillator.type = 'sine';
+                intenseBeepOscillator.frequency.value = 880;
+                intenseBeepGain.connect(audioCtx.destination);
+                intenseBeepOscillator.connect(intenseBeepGain);
+                intenseBeepOscillator.start();
+                function scheduleBeep() {
+                    const now = audioCtx.currentTime;
+                    intenseBeepGain.gain.setValueAtTime(0.1, now);
+                    intenseBeepGain.gain.setValueAtTime(0, now + 0.05);
+                }
+                setInterval(scheduleBeep, 500);
+            } else {
+                const notes = [329.63, 329.63, 349.23, 392.00, 392.00, 349.23, 329.63, 293.66, 261.63, 261.63, 293.66, 329.63, 329.63, 293.66, 293.66];
+                const loopDuration = 300;
+                let noteIndex = 0;
+                mainOscillator = audioCtx.createOscillator();
+                mainGain = audioCtx.createGain();
+                mainOscillator.type = 'triangle';
+                mainGain.gain.value = 0.09;
+                mainOscillator.connect(mainGain).connect(audioCtx.destination);
+                mainOscillator.start();
+                function scheduleNotes() {
+                    const note = notes[noteIndex % notes.length];
+                    mainOscillator.frequency.setValueAtTime(note, audioCtx.currentTime);
+                    noteIndex++;
+                    musicScheduler = setTimeout(scheduleNotes, loopDuration);
+                }
+                scheduleNotes();
+            }
+        }
+
+        function stopMusic() {
+            if (mainOscillator) {
+                mainOscillator.stop();
+                mainOscillator.disconnect();
+            }
+            if (intenseBeepOscillator) {
+                intenseBeepOscillator.stop();
+                intenseBeepOscillator.disconnect();
+            }
+            clearTimeout(musicScheduler);
+            isMusicPlaying = false;
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', () => {
+            stopMusic();
+            endScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        });
+        idkBtn.addEventListener('click', handleIDontKnow);
+
+    </script>
+</body>
+</html>
